@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Push-Up Counter with Pose Tracking</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Push-Up Counter</h1>
+            <p class="subtitle">AI-Powered Pose Tracking</p>
+        </header>
+
+        <div class="main-content">
+            <div class="video-container">
+                <video id="videoElement" autoplay playsinline></video>
+                <canvas id="canvasElement"></canvas>
+                <div class="overlay">
+                    <div class="status-indicator" id="statusIndicator">
+                        <div class="status-dot"></div>
+                        <span id="statusText">Initializing...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-card primary">
+                    <div class="stat-label">Push-Ups</div>
+                    <div class="stat-value" id="pushupCount">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Position</div>
+                    <div class="stat-value" id="position">-</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Angle</div>
+                    <div class="stat-value" id="angle">-</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Form</div>
+                    <div class="stat-value" id="formFeedback">-</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="resetBtn" class="btn btn-primary">Reset Counter</button>
+                <button id="toggleBtn" class="btn btn-secondary">Pause</button>
+            </div>
+
+            <div class="instructions">
+                <h3>How to use:</h3>
+                <ul>
+                    <li>Position yourself so your full body is visible in the camera</li>
+                    <li>Start in the plank position (arms extended)</li>
+                    <li>Lower your body until your elbows are at approximately 90 degrees</li>
+                    <li>Push back up to complete one rep</li>
+                    <li>Keep your body straight throughout the movement</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
