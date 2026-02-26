@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Push-Up Counter — AI Pose Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="logo">Push<span class="accent">Up</span> Counter</h1>
+      <p class="subtitle">AI-Powered Pose Tracking</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Video Section -->
+      <div class="video-section">
+        <div class="video-container" id="videoContainer">
+          <video id="webcam" autoplay playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div class="video-placeholder" id="placeholder">
+            <div class="placeholder-icon">&#9650;</div>
+            <p>Click <strong>Start Camera</strong> to begin</p>
+          </div>
+          <!-- Pose status badge -->
+          <div class="pose-badge" id="poseBadge">
+            <span class="badge-dot"></span>
+            <span id="poseStatus">Waiting...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Panel -->
+      <div class="stats-panel">
+        <!-- Counter Card -->
+        <div class="card counter-card">
+          <div class="counter-value" id="pushUpCount">0</div>
+          <div class="counter-label">Push-Ups</div>
+        </div>
+
+        <!-- Details Cards -->
+        <div class="card detail-card">
+          <div class="detail-row">
+            <span class="detail-label">Current Angle</span>
+            <span class="detail-value" id="currentAngle">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Position</span>
+            <span class="detail-value" id="currentPosition">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Avg. Speed</span>
+            <span class="detail-value" id="avgSpeed">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Elapsed Time</span>
+            <span class="detail-value" id="elapsedTime">00:00</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="card progress-card">
+          <div class="progress-header">
+            <span>Rep Progress</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <button class="btn btn-primary" id="startBtn">Start Camera</button>
+          <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+
+        <!-- Feedback -->
+        <div class="card feedback-card" id="feedbackCard">
+          <p id="feedbackText">Position yourself sideways to the camera for best tracking results.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built with MediaPipe Pose &middot; Works entirely in your browser &middot; No data leaves your device</p>
+    </footer>
+  </div>
+
+  <!-- MediaPipe Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+</body>
+</html>
