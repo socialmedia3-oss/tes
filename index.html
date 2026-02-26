@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Push Up Counter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div>
+          <h1>Push Up Counter</h1>
+          <p>Pose tracking with MediaPipe + OpenCV.js</p>
+        </div>
+        <div class="stats">
+          <div>
+            <span class="label">Reps</span>
+            <span id="repCount" class="value">0</span>
+          </div>
+          <div>
+            <span class="label">State</span>
+            <span id="repState" class="value">Waiting</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="video-wrapper">
+          <video id="inputVideo" playsinline></video>
+          <canvas id="outputCanvas"></canvas>
+        </div>
+        <div class="panel">
+          <h2>OpenCV Edge View</h2>
+          <canvas id="edgeCanvas"></canvas>
+          <p class="hint">Keep your torso visible and move through full range.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
