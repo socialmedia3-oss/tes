@@ -2,7 +2,9 @@ class PushUpCounter {
     constructor() {
         this.videoElement = document.getElementById('videoElement');
         this.canvasElement = document.getElementById('canvasElement');
+        this.opencvCanvas = document.getElementById('opencvCanvas');
         this.canvasCtx = this.canvasElement.getContext('2d');
+        this.opencvCtx = this.opencvCanvas.getContext('2d');
 
         this.pushupCount = 0;
         this.isDown = false;
@@ -14,9 +16,12 @@ class PushUpCounter {
 
         this.pose = null;
         this.camera = null;
+        this.cvReady = false;
+        this.edgeEnabled = true;
 
         this.initializeElements();
         this.initializePose();
+        this.initializeOpenCV();
     }
 
     initializeElements() {
@@ -26,6 +31,7 @@ class PushUpCounter {
         this.formFeedbackEl = document.getElementById('formFeedback');
         this.statusTextEl = document.getElementById('statusText');
         this.statusIndicatorEl = document.getElementById('statusIndicator');
+        this.opencvStatusEl = document.getElementById('opencvStatus');
         this.resetBtn = document.getElementById('resetBtn');
         this.toggleBtn = document.getElementById('toggleBtn');
 
@@ -68,6 +74,8 @@ class PushUpCounter {
             this.videoElement.onloadedmetadata = () => {
                 this.canvasElement.width = this.videoElement.videoWidth;
                 this.canvasElement.height = this.videoElement.videoHeight;
+                this.opencvCanvas.width = this.videoElement.videoWidth;
+                this.opencvCanvas.height = this.videoElement.videoHeight;
                 this.updateStatus('Ready', 'success');
                 this.processFrame();
             };
@@ -88,12 +96,18 @@ class PushUpCounter {
         this.canvasCtx.save();
         this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
 
+        this.opencvCtx.clearRect(0, 0, this.opencvCanvas.width, this.opencvCanvas.height);
+
         this.canvasCtx.drawImage(
             results.image,
             0, 0,
             this.canvasElement.width,
             this.canvasElement.height
         );
+
+        if (this.cvReady && this.edgeEnabled) {
+            this.renderOpenCVOverlay();
+        }
 
         if (results.poseLandmarks) {
             this.drawPose(results.poseLandmarks);
@@ -103,6 +117,56 @@ class PushUpCounter {
         }
 
         this.canvasCtx.restore();
+    }
+
+    initializeOpenCV() {
+        const updateStatus = () => {
+            if (window.cv && cv.Mat) {
+                this.cvReady = true;
+                this.opencvStatusEl.textContent = 'Ready';
+                this.opencvStatusEl.style.color = '#44ff44';
+            } else {
+                setTimeout(updateStatus, 100);
+            }
+        };
+
+        if (window.cv) {
+            cv.onRuntimeInitialized = () => {
+                this.cvReady = true;
+                this.opencvStatusEl.textContent = 'Ready';
+                this.opencvStatusEl.style.color = '#44ff44';
+            };
+        }
+
+        updateStatus();
+    }
+
+    renderOpenCVOverlay() {
+        let src;
+        let gray;
+        let edges;
+
+        try {
+            src = cv.imread(this.canvasElement);
+            gray = new cv.Mat();
+            edges = new cv.Mat();
+
+            cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+            cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
+            cv.Canny(gray, edges, 60, 120);
+
+            cv.cvtColor(edges, edges, cv.COLOR_GRAY2RGBA);
+            cv.imshow(this.opencvCanvas, edges);
+        } catch (error) {
+            console.error('OpenCV overlay error:', error);
+            this.cvReady = false;
+            this.opencvStatusEl.textContent = 'Error';
+            this.opencvStatusEl.style.color = '#ff4444';
+        } finally {
+            if (src) src.delete();
+            if (gray) gray.delete();
+            if (edges) edges.delete();
+        }
     }
 
     drawPose(landmarks) {

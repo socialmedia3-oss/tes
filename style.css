@@ -63,6 +63,16 @@ header h1 {
     display: block;
 }
 
+#opencvCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.35;
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
 .overlay {
     position: absolute;
     top: 0;

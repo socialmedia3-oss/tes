@@ -3,24 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Push-Up Counter with Pose Tracking</title>
+    <title>Push-Up Counter with MediaPipe + OpenCV</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0/opencv.js" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>Push-Up Counter</h1>
-            <p class="subtitle">AI-Powered Pose Tracking</p>
+            <p class="subtitle">MediaPipe Pose + OpenCV Edge Assist</p>
         </header>
 
         <div class="main-content">
             <div class="video-container">
                 <video id="videoElement" autoplay playsinline></video>
                 <canvas id="canvasElement"></canvas>
+                <canvas id="opencvCanvas" aria-hidden="true"></canvas>
                 <div class="overlay">
                     <div class="status-indicator" id="statusIndicator">
                         <div class="status-dot"></div>
@@ -49,6 +51,11 @@
                     <div class="stat-label">Form</div>
                     <div class="stat-value" id="formFeedback">-</div>
                 </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">OpenCV</div>
+                    <div class="stat-value" id="opencvStatus">Loading</div>
+                </div>
             </div>
 
             <div class="controls">
@@ -64,6 +71,7 @@
                     <li>Lower your body until your elbows are at approximately 90 degrees</li>
                     <li>Push back up to complete one rep</li>
                     <li>Keep your body straight throughout the movement</li>
+                    <li>Edge overlay helps highlight your form</li>
                 </ul>
             </div>
         </div>
