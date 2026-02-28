@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Push-Up Counter with Pose Tracking</title>
+    <title>Push-Up Counter — AI Pose Tracking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
@@ -11,62 +14,166 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Push-Up Counter</h1>
-            <p class="subtitle">AI-Powered Pose Tracking</p>
-        </header>
-
-        <div class="main-content">
-            <div class="video-container">
-                <video id="videoElement" autoplay playsinline></video>
-                <canvas id="canvasElement"></canvas>
-                <div class="overlay">
-                    <div class="status-indicator" id="statusIndicator">
-                        <div class="status-dot"></div>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-inner">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 40 40" fill="none">
+                            <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="3"/>
+                            <path d="M14 26 L14 18 L20 14 L26 18 L26 26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="20" cy="11" r="3" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1>PushUp Counter</h1>
+                        <p class="tagline">AI-Powered Pose Tracking</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="status-badge" id="statusBadge">
+                        <span class="status-dot" id="statusDot"></span>
                         <span id="statusText">Initializing...</span>
                     </div>
                 </div>
             </div>
+        </header>
 
-            <div class="stats-panel">
-                <div class="stat-card primary">
-                    <div class="stat-label">Push-Ups</div>
-                    <div class="stat-value" id="pushupCount">0</div>
+        <!-- Main Layout -->
+        <main class="main">
+            <!-- Left: Video Feed -->
+            <section class="video-section">
+                <div class="video-wrapper">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <canvas id="canvasElement"></canvas>
+
+                    <!-- Overlay: Top bar -->
+                    <div class="video-overlay-top">
+                        <div class="overlay-chip timer-chip">
+                            <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 14.4A6.4 6.4 0 1116.4 10 6.41 6.41 0 0110 16.4zm.8-6.97V6a.8.8 0 10-1.6 0v3.77a.8.8 0 00.23.56l2.4 2.4a.8.8 0 101.13-1.13z"/></svg>
+                            <span id="timerDisplay">00:00</span>
+                        </div>
+                        <div class="overlay-chip fps-chip">
+                            <span id="fpsDisplay">-- FPS</span>
+                        </div>
+                    </div>
+
+                    <!-- Overlay: Center message -->
+                    <div class="video-overlay-center" id="overlayMessage"></div>
+
+                    <!-- Overlay: Bottom angle arc -->
+                    <div class="video-overlay-bottom">
+                        <div class="angle-display" id="angleArc">
+                            <svg viewBox="0 0 120 70" class="angle-svg">
+                                <path d="M10 60 Q60 5 110 60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="6" stroke-linecap="round"/>
+                                <path d="M10 60 Q60 5 110 60" fill="none" stroke="url(#angleGrad)" stroke-width="6" stroke-linecap="round" id="angleArcPath" stroke-dasharray="140" stroke-dashoffset="70"/>
+                                <defs>
+                                    <linearGradient id="angleGrad" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0%" stop-color="#f43f5e"/>
+                                        <stop offset="50%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#22c55e"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="angle-value" id="angleValue">--°</span>
+                        </div>
+                    </div>
+
+                    <!-- No camera fallback -->
+                    <div class="no-camera" id="noCameraMsg">
+                        <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="8" y="18" width="64" height="44" rx="8"/>
+                            <circle cx="40" cy="40" r="12"/>
+                            <line x1="10" y1="70" x2="70" y2="10" stroke-width="3"/>
+                        </svg>
+                        <p>Camera access required</p>
+                        <span>Please allow camera permissions to start tracking</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Stats & Controls -->
+            <aside class="sidebar">
+                <!-- Progress Ring Counter -->
+                <div class="counter-ring-container">
+                    <svg class="counter-ring" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="url(#ringGrad)" stroke-width="12"
+                                stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="553"
+                                id="progressRing" transform="rotate(-90 100 100)"/>
+                        <defs>
+                            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#818cf8"/>
+                                <stop offset="100%" stop-color="#c084fc"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="counter-ring-inner">
+                        <span class="counter-number" id="pushupCount">0</span>
+                        <span class="counter-label">PUSH-UPS</span>
+                    </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-label">Position</div>
-                    <div class="stat-value" id="position">-</div>
+                <!-- Goal setter -->
+                <div class="goal-row">
+                    <label class="goal-label">Goal</label>
+                    <div class="goal-input-wrap">
+                        <button class="goal-btn" id="goalDown">−</button>
+                        <span class="goal-value" id="goalValue">20</span>
+                        <button class="goal-btn" id="goalUp">+</button>
+                    </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-label">Angle</div>
-                    <div class="stat-value" id="angle">-</div>
+                <!-- Stat Cards -->
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-card-label">Position</span>
+                        <span class="stat-card-value" id="position">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">Elbow Angle</span>
+                        <span class="stat-card-value" id="angle">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">Form</span>
+                        <span class="stat-card-value" id="formFeedback">—</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-card-label">Pace</span>
+                        <span class="stat-card-value" id="paceDisplay">— /min</span>
+                    </div>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-label">Form</div>
-                    <div class="stat-value" id="formFeedback">-</div>
+                <!-- Rep History Sparkline -->
+                <div class="history-section">
+                    <span class="history-title">Rep Timeline</span>
+                    <div class="history-bar-container" id="historyBars"></div>
+                    <div class="history-meta">
+                        <span id="historyAvg">Avg: —</span>
+                        <span id="historyTotal">Total time: —</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="controls">
-                <button id="resetBtn" class="btn btn-primary">Reset Counter</button>
-                <button id="toggleBtn" class="btn btn-secondary">Pause</button>
-            </div>
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="btn btn-primary" id="resetBtn">Reset</button>
+                    <button class="btn btn-accent" id="toggleBtn">Pause</button>
+                </div>
 
-            <div class="instructions">
-                <h3>How to use:</h3>
-                <ul>
-                    <li>Position yourself so your full body is visible in the camera</li>
-                    <li>Start in the plank position (arms extended)</li>
-                    <li>Lower your body until your elbows are at approximately 90 degrees</li>
-                    <li>Push back up to complete one rep</li>
-                    <li>Keep your body straight throughout the movement</li>
-                </ul>
-            </div>
-        </div>
+                <!-- Instructions (collapsible) -->
+                <details class="instructions-details">
+                    <summary>How to use</summary>
+                    <ul>
+                        <li>Position yourself so your full body is visible from the side</li>
+                        <li>Start in plank position with arms fully extended</li>
+                        <li>Lower until elbows reach ~90° then push back up</li>
+                        <li>Keep your body straight for best form score</li>
+                        <li>Watch the angle arc for real-time depth feedback</li>
+                    </ul>
+                </details>
+            </aside>
+        </main>
     </div>
 
     <script src="app.js"></script>
