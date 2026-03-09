@@ -117,3 +117,7 @@ All processing happens locally in your browser. No video or data is sent to any 
 ## License
 
 This project is open source and available for educational purposes.
+
+## Startup Idea: Async Sales Call Quality Audits for SMBs
+
+Build a lightweight SaaS that lets small B2B teams upload sales call recordings (or connect Gong/Zoom) and get an automated, structured “deal coach” report: talk ratio, objection handling, next-step clarity, and a short action checklist. Charge $199–$499/month per team for 20–100 calls, with overage credits and a simple team dashboard. Hitting $10k/month takes ~30 teams at $349/month or 50 teams at $199/month. Acquire early customers by partnering with sales coaches/consultants, offering white-labeled reports, and targeting agencies/startups that already record calls but lack actionable feedback.
