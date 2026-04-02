@@ -3,69 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Push-Up Counter with Pose Tracking</title>
+    <title>Judgement Gap - Skripsi Beauty Influencer</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Push-Up Counter</h1>
-            <p class="subtitle">AI-Powered Pose Tracking</p>
+            <h1>Judgement Gap</h1>
+            <p class="subtitle">Pengaruh Kredibilitas Beauty Influencer Tasya Farasya terhadap Produk Skincare Skintific</p>
         </header>
 
         <div class="main-content">
-            <div class="video-container">
-                <video id="videoElement" autoplay playsinline></video>
-                <canvas id="canvasElement"></canvas>
-                <div class="overlay">
-                    <div class="status-indicator" id="statusIndicator">
-                        <div class="status-dot"></div>
-                        <span id="statusText">Initializing...</span>
-                    </div>
-                </div>
-            </div>
+            <section class="summary">
+                <h2>Ringkasan Judgement Gap</h2>
+                <p>
+                    Judgement gap menggambarkan kesenjangan antara ekspektasi audiens terhadap kredibilitas
+                    influencer dan penilaian aktual setelah melihat konten/ulasan. Berikut poin gap yang bisa
+                    dijadikan fokus riset skripsi.
+                </p>
+            </section>
 
-            <div class="stats-panel">
-                <div class="stat-card primary">
-                    <div class="stat-label">Push-Ups</div>
-                    <div class="stat-value" id="pushupCount">0</div>
-                </div>
+            <section class="gap-panel" id="gapPanel"></section>
 
-                <div class="stat-card">
-                    <div class="stat-label">Position</div>
-                    <div class="stat-value" id="position">-</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Angle</div>
-                    <div class="stat-value" id="angle">-</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Form</div>
-                    <div class="stat-value" id="formFeedback">-</div>
-                </div>
-            </div>
-
-            <div class="controls">
-                <button id="resetBtn" class="btn btn-primary">Reset Counter</button>
-                <button id="toggleBtn" class="btn btn-secondary">Pause</button>
-            </div>
-
-            <div class="instructions">
-                <h3>How to use:</h3>
+            <section class="notes">
+                <h3>Catatan Operasionalisasi</h3>
                 <ul>
-                    <li>Position yourself so your full body is visible in the camera</li>
-                    <li>Start in the plank position (arms extended)</li>
-                    <li>Lower your body until your elbows are at approximately 90 degrees</li>
-                    <li>Push back up to complete one rep</li>
-                    <li>Keep your body straight throughout the movement</li>
+                    <li>Ekspektasi diukur sebelum audiens menonton ulasan Skintific.</li>
+                    <li>Penilaian aktual diukur setelah audiens menonton konten Tasya Farasya.</li>
+                    <li>Gap dihitung dari selisih skor ekspektasi dan penilaian aktual.</li>
+                    <li>Gunakan skala Likert konsisten untuk semua indikator.</li>
                 </ul>
-            </div>
+            </section>
         </div>
     </div>
 

@@ -1,272 +1,63 @@
-class PushUpCounter {
-    constructor() {
-        this.videoElement = document.getElementById('videoElement');
-        this.canvasElement = document.getElementById('canvasElement');
-        this.canvasCtx = this.canvasElement.getContext('2d');
-
-        this.pushupCount = 0;
-        this.isDown = false;
-        this.isUp = true;
-        this.isPaused = false;
-
-        this.minAngle = 70;
-        this.maxAngle = 160;
-
-        this.pose = null;
-        this.camera = null;
-
-        this.initializeElements();
-        this.initializePose();
+const judgementGaps = [
+    {
+        title: 'Kesesuaian Klaim Manfaat Produk',
+        expectation: 'Audiens berharap ulasan menegaskan manfaat Skintific secara jelas dan terukur.',
+        reality: 'Setelah menonton, audiens menilai klaim manfaat masih subjektif atau kurang bukti.',
+        implication: 'Gap ini menunjukkan kebutuhan data pendukung atau demonstrasi lebih detail.'
+    },
+    {
+        title: 'Konsistensi Pengalaman Pribadi',
+        expectation: 'Audiens menganggap pengalaman Tasya Farasya konsisten dengan kebanyakan pengguna.',
+        reality: 'Penilaian aktual menemukan pengalaman pribadi terasa terlalu personal/unik.',
+        implication: 'Persepsi kredibilitas turun bila audiens sulit memetakan pengalaman ke diri sendiri.'
+    },
+    {
+        title: 'Transparansi Sponsorship',
+        expectation: 'Audiens berharap keterbukaan penuh terkait kerja sama dengan brand.',
+        reality: 'Beberapa audiens merasa disclosure tidak cukup eksplisit.',
+        implication: 'Gap ini memunculkan keraguan atas objektivitas rekomendasi.'
+    },
+    {
+        title: 'Kesesuaian Harga vs Nilai',
+        expectation: 'Review diharapkan memvalidasi bahwa harga Skintific sebanding dengan kualitas.',
+        reality: 'Sebagian audiens menilai harga masih lebih tinggi dibanding manfaat yang dirasakan.',
+        implication: 'Gap menandakan perlunya pembahasan value for money yang lebih rinci.'
+    },
+    {
+        title: 'Kedalaman Penjelasan Kandungan',
+        expectation: 'Audiens ingin penjelasan komposisi aktif dan fungsi tiap kandungan.',
+        reality: 'Penilaian aktual merasa penjelasan kandungan masih general atau kurang ilmiah.',
+        implication: 'Gap ini bisa diukur lewat indikator expertise/kredibilitas ahli.'
+    },
+    {
+        title: 'Kesesuaian dengan Masalah Kulit Audiens',
+        expectation: 'Audiens berharap ulasan memetakan produk ke masalah kulit yang spesifik.',
+        reality: 'Setelah menonton, audiens merasa rekomendasi masih terlalu umum.',
+        implication: 'Gap memperlihatkan kebutuhan segmentasi audiens dalam konten.'
     }
+];
 
-    initializeElements() {
-        this.pushupCountEl = document.getElementById('pushupCount');
-        this.positionEl = document.getElementById('position');
-        this.angleEl = document.getElementById('angle');
-        this.formFeedbackEl = document.getElementById('formFeedback');
-        this.statusTextEl = document.getElementById('statusText');
-        this.statusIndicatorEl = document.getElementById('statusIndicator');
-        this.resetBtn = document.getElementById('resetBtn');
-        this.toggleBtn = document.getElementById('toggleBtn');
+const gapPanel = document.getElementById('gapPanel');
 
-        this.resetBtn.addEventListener('click', () => this.reset());
-        this.toggleBtn.addEventListener('click', () => this.togglePause());
-    }
+const renderGap = (gap) => {
+    const card = document.createElement('article');
+    card.className = 'gap-card';
+    card.innerHTML = `
+        <h3>${gap.title}</h3>
+        <div class="gap-row">
+            <span class="tag expectation">Ekspektasi</span>
+            <p>${gap.expectation}</p>
+        </div>
+        <div class="gap-row">
+            <span class="tag reality">Penilaian Aktual</span>
+            <p>${gap.reality}</p>
+        </div>
+        <div class="gap-row">
+            <span class="tag implication">Implikasi Riset</span>
+            <p>${gap.implication}</p>
+        </div>
+    `;
+    gapPanel.appendChild(card);
+};
 
-    initializePose() {
-        this.pose = new Pose({
-            locateFile: (file) => {
-                return `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`;
-            }
-        });
-
-        this.pose.setOptions({
-            modelComplexity: 1,
-            smoothLandmarks: true,
-            enableSegmentation: false,
-            smoothSegmentation: false,
-            minDetectionConfidence: 0.5,
-            minTrackingConfidence: 0.5
-        });
-
-        this.pose.onResults((results) => this.onResults(results));
-
-        this.startCamera();
-    }
-
-    async startCamera() {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: {
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
-                }
-            });
-
-            this.videoElement.srcObject = stream;
-
-            this.videoElement.onloadedmetadata = () => {
-                this.canvasElement.width = this.videoElement.videoWidth;
-                this.canvasElement.height = this.videoElement.videoHeight;
-                this.updateStatus('Ready', 'success');
-                this.processFrame();
-            };
-        } catch (error) {
-            console.error('Error accessing camera:', error);
-            this.updateStatus('Camera Error', 'error');
-        }
-    }
-
-    async processFrame() {
-        if (!this.isPaused && this.videoElement.readyState >= 2) {
-            await this.pose.send({ image: this.videoElement });
-        }
-        requestAnimationFrame(() => this.processFrame());
-    }
-
-    onResults(results) {
-        this.canvasCtx.save();
-        this.canvasCtx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
-
-        this.canvasCtx.drawImage(
-            results.image,
-            0, 0,
-            this.canvasElement.width,
-            this.canvasElement.height
-        );
-
-        if (results.poseLandmarks) {
-            this.drawPose(results.poseLandmarks);
-            this.analyzePushUp(results.poseLandmarks);
-        } else {
-            this.updateStatus('No Pose Detected', 'warning');
-        }
-
-        this.canvasCtx.restore();
-    }
-
-    drawPose(landmarks) {
-        const connections = [
-            [11, 13], [13, 15],
-            [12, 14], [14, 16],
-            [11, 12],
-            [11, 23], [12, 24],
-            [23, 24],
-            [23, 25], [25, 27],
-            [24, 26], [26, 28]
-        ];
-
-        this.canvasCtx.strokeStyle = '#00FF00';
-        this.canvasCtx.lineWidth = 3;
-
-        connections.forEach(([start, end]) => {
-            const startPoint = landmarks[start];
-            const endPoint = landmarks[end];
-
-            if (startPoint.visibility > 0.5 && endPoint.visibility > 0.5) {
-                this.canvasCtx.beginPath();
-                this.canvasCtx.moveTo(
-                    startPoint.x * this.canvasElement.width,
-                    startPoint.y * this.canvasElement.height
-                );
-                this.canvasCtx.lineTo(
-                    endPoint.x * this.canvasElement.width,
-                    endPoint.y * this.canvasElement.height
-                );
-                this.canvasCtx.stroke();
-            }
-        });
-
-        this.canvasCtx.fillStyle = '#FF0000';
-        landmarks.forEach((landmark, index) => {
-            if (landmark.visibility > 0.5 && (index >= 11 && index <= 28)) {
-                this.canvasCtx.beginPath();
-                this.canvasCtx.arc(
-                    landmark.x * this.canvasElement.width,
-                    landmark.y * this.canvasElement.height,
-                    5,
-                    0,
-                    2 * Math.PI
-                );
-                this.canvasCtx.fill();
-            }
-        });
-    }
-
-    analyzePushUp(landmarks) {
-        const leftShoulder = landmarks[11];
-        const leftElbow = landmarks[13];
-        const leftWrist = landmarks[15];
-        const rightShoulder = landmarks[12];
-        const rightElbow = landmarks[14];
-        const rightWrist = landmarks[16];
-
-        if (leftShoulder.visibility < 0.5 || leftElbow.visibility < 0.5 ||
-            leftWrist.visibility < 0.5 || rightShoulder.visibility < 0.5 ||
-            rightElbow.visibility < 0.5 || rightWrist.visibility < 0.5) {
-            this.updateStatus('Position your body in frame', 'warning');
-            return;
-        }
-
-        const leftAngle = this.calculateAngle(leftShoulder, leftElbow, leftWrist);
-        const rightAngle = this.calculateAngle(rightShoulder, rightElbow, rightWrist);
-        const avgAngle = (leftAngle + rightAngle) / 2;
-
-        this.angleEl.textContent = Math.round(avgAngle) + '°';
-
-        const leftHip = landmarks[23];
-        const leftKnee = landmarks[25];
-        const bodyAlignment = this.checkBodyAlignment(leftShoulder, leftHip, leftKnee);
-
-        if (avgAngle < this.minAngle) {
-            this.positionEl.textContent = 'DOWN';
-            this.positionEl.style.color = '#ff4444';
-
-            if (this.isUp) {
-                this.isDown = true;
-                this.isUp = false;
-            }
-        } else if (avgAngle > this.maxAngle) {
-            this.positionEl.textContent = 'UP';
-            this.positionEl.style.color = '#44ff44';
-
-            if (this.isDown) {
-                this.pushupCount++;
-                this.pushupCountEl.textContent = this.pushupCount;
-                this.isDown = false;
-                this.isUp = true;
-                this.flashCounter();
-            }
-        } else {
-            this.positionEl.textContent = 'MIDDLE';
-            this.positionEl.style.color = '#ffaa44';
-        }
-
-        if (bodyAlignment < 20) {
-            this.formFeedbackEl.textContent = 'Good';
-            this.formFeedbackEl.style.color = '#44ff44';
-        } else if (bodyAlignment < 35) {
-            this.formFeedbackEl.textContent = 'Fair';
-            this.formFeedbackEl.style.color = '#ffaa44';
-        } else {
-            this.formFeedbackEl.textContent = 'Keep Straight';
-            this.formFeedbackEl.style.color = '#ff4444';
-        }
-
-        this.updateStatus('Tracking', 'success');
-    }
-
-    calculateAngle(a, b, c) {
-        const radians = Math.atan2(c.y - b.y, c.x - b.x) -
-                       Math.atan2(a.y - b.y, a.x - b.x);
-        let angle = Math.abs(radians * 180.0 / Math.PI);
-
-        if (angle > 180.0) {
-            angle = 360 - angle;
-        }
-
-        return angle;
-    }
-
-    checkBodyAlignment(shoulder, hip, knee) {
-        const shoulderHipAngle = Math.atan2(hip.y - shoulder.y, hip.x - shoulder.x);
-        const hipKneeAngle = Math.atan2(knee.y - hip.y, knee.x - hip.x);
-
-        const angleDiff = Math.abs(shoulderHipAngle - hipKneeAngle) * 180 / Math.PI;
-
-        return angleDiff;
-    }
-
-    updateStatus(text, type) {
-        this.statusTextEl.textContent = text;
-        this.statusIndicatorEl.className = 'status-indicator ' + type;
-    }
-
-    flashCounter() {
-        this.pushupCountEl.classList.add('flash');
-        setTimeout(() => {
-            this.pushupCountEl.classList.remove('flash');
-        }, 300);
-    }
-
-    reset() {
-        this.pushupCount = 0;
-        this.pushupCountEl.textContent = '0';
-        this.isDown = false;
-        this.isUp = true;
-        this.positionEl.textContent = '-';
-        this.angleEl.textContent = '-';
-        this.formFeedbackEl.textContent = '-';
-    }
-
-    togglePause() {
-        this.isPaused = !this.isPaused;
-        this.toggleBtn.textContent = this.isPaused ? 'Resume' : 'Pause';
-        this.updateStatus(this.isPaused ? 'Paused' : 'Tracking',
-                         this.isPaused ? 'warning' : 'success');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    const counter = new PushUpCounter();
-});
+judgementGaps.forEach(renderGap);
