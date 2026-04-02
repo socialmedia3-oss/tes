@@ -3,72 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Push-Up Counter with Pose Tracking</title>
+    <title>Judgement Gap Skripsi</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Push-Up Counter</h1>
-            <p class="subtitle">AI-Powered Pose Tracking</p>
+            <h1>Judgement Gap Skripsi</h1>
+            <p class="subtitle">Pengaruh kredibilitas beauty influencer Tasya Farasya terhadap produk skincare Skintific</p>
         </header>
 
         <div class="main-content">
-            <div class="video-container">
-                <video id="videoElement" autoplay playsinline></video>
-                <canvas id="canvasElement"></canvas>
-                <div class="overlay">
-                    <div class="status-indicator" id="statusIndicator">
-                        <div class="status-dot"></div>
-                        <span id="statusText">Initializing...</span>
-                    </div>
-                </div>
-            </div>
+            <section class="card primary">
+                <h2>Ringkasan Judgement Gap</h2>
+                <p>
+                    Banyak riset membahas pengaruh influencer terhadap niat beli, namun belum
+                    menilai secara spesifik bagaimana dimensi kredibilitas Tasya Farasya
+                    (keahlian, kepercayaan, dan daya tarik) membentuk kepercayaan merek
+                    Skintific serta keputusan pembelian di audiensnya.
+                </p>
+            </section>
 
-            <div class="stats-panel">
-                <div class="stat-card primary">
-                    <div class="stat-label">Push-Ups</div>
-                    <div class="stat-value" id="pushupCount">0</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Position</div>
-                    <div class="stat-value" id="position">-</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Angle</div>
-                    <div class="stat-value" id="angle">-</div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-label">Form</div>
-                    <div class="stat-value" id="formFeedback">-</div>
-                </div>
-            </div>
-
-            <div class="controls">
-                <button id="resetBtn" class="btn btn-primary">Reset Counter</button>
-                <button id="toggleBtn" class="btn btn-secondary">Pause</button>
-            </div>
-
-            <div class="instructions">
-                <h3>How to use:</h3>
+            <section class="card">
+                <h2>Definisi Judgement Gap</h2>
                 <ul>
-                    <li>Position yourself so your full body is visible in the camera</li>
-                    <li>Start in the plank position (arms extended)</li>
-                    <li>Lower your body until your elbows are at approximately 90 degrees</li>
-                    <li>Push back up to complete one rep</li>
-                    <li>Keep your body straight throughout the movement</li>
+                    <li>Kesenjangan antara penilaian konsumen terhadap kredibilitas influencer dan dampaknya pada evaluasi merek.</li>
+                    <li>Biasanya fokus hanya pada niat beli, belum menguraikan proses psikologis (trust, sikap, persepsi kualitas).</li>
+                    <li>Jarang dipetakan pada konteks beauty influencer Indonesia dengan produk tertentu.</li>
                 </ul>
-            </div>
+            </section>
+
+            <section class="card">
+                <h2>Judgement Gap Spesifik yang Bisa Diangkat</h2>
+                <ul>
+                    <li>Penelitian sebelumnya menguji kredibilitas influencer secara umum, belum memisahkan dimensi keahlian, kepercayaan, dan daya tarik.</li>
+                    <li>Belum ada fokus khusus pada beauty influencer besar seperti Tasya Farasya untuk merek Skintific.</li>
+                    <li>Minim kajian tentang peran trust terhadap brand sebagai mediator sebelum keputusan pembelian.</li>
+                    <li>Belum menilai perbedaan persepsi audiens berdasarkan pengalaman skincare atau tingkat literasi produk.</li>
+                </ul>
+            </section>
+
+            <section class="card">
+                <h2>Rumusan Gap Siap Pakai</h2>
+                <p>
+                    Penelitian ini mengisi kesenjangan dengan menganalisis pengaruh dimensi
+                    kredibilitas Tasya Farasya (keahlian, kepercayaan, daya tarik) terhadap trust
+                    pada brand Skintific serta keputusan pembelian, khusus pada audiens beauty
+                    influencer di Indonesia.
+                </p>
+            </section>
+
+            <section class="card">
+                <h2>Arah Penelitian Lanjutan</h2>
+                <ul>
+                    <li>Uji peran mediator: trust pada brand atau sikap terhadap brand.</li>
+                    <li>Tambahkan moderator: pengalaman skincare, kebutuhan kulit, atau intensitas menonton konten Tasya.</li>
+                    <li>Gunakan perbandingan platform (YouTube, Instagram, TikTok) untuk melihat variasi pengaruh.</li>
+                </ul>
+            </section>
         </div>
     </div>
-
-    <script src="app.js"></script>
 </body>
 </html>
